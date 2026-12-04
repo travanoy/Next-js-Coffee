@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Coffee } from "../types/coffee.types";
 import coffeeApi from "../services/coffee.services";
+import { EditCoffeeForm } from "./edit-coffee-form";
 
 export default function CoffeeCard({ coffee }: { coffee: Coffee }) {
   const router = useRouter();
@@ -27,6 +28,7 @@ export default function CoffeeCard({ coffee }: { coffee: Coffee }) {
       <p className="line-clamp-4 text-sm text-white">{coffee.description}</p>
       <p className="font-playfair text-lg text-white">${coffee.base_price.toFixed(2)}</p>
       <div className="mt-auto flex gap-2">
+        <EditCoffeeForm coffeeId={coffee.id} />
         <Button
           variant="outline"
           type="button"

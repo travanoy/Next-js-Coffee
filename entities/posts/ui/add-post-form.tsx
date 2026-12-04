@@ -1,7 +1,5 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -16,31 +14,43 @@ import {
 import { Field, FieldGroup } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useDialogStore } from "@/shared/store/dialog.store";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { createPostSchema, type CreatePostSchema } from "../schema/posts.schema";
 import postsApi from "../services/posts.services";
 
 export function AddPostForm() {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const { isOpen, open, close } = useDialogStore();
 
-  const handleCreatePost = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const title = String(formData.get("title") ?? "").trim();
-    const body = String(formData.get("body") ?? "").trim();
-    if (!title || !body) return;
+  
+  const { register, handleSubmit, formState: { errors } } = useForm<CreatePostSchema>({
+    resolver: zodResolver(createPostSchema),
+    defaultValues: {
+      title: "",
+      body: "",
+    }
+  });
 
-    const created = await postsApi.createPost({ title, body });
-    if (!created) return;
-
-    setOpen(false);
-    router.refresh();
+  const handleCreatePost = async (data: CreatePostSchema) => {
+    try {
+      const { title, body } = data;
+      const created = await postsApi.createPost({ title, body });
+      if (!created) return;
+      close();
+      router.refresh();
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant="primary">Add Post</Button>} />
+    <Dialog open={isOpen} onOpenChange={(value) => (value ? open() : close())}>
+      <DialogTrigger render={<Button variant="default">Add Post</Button>} />
       <DialogContent className="sm:max-w-sm">
-        <form onSubmit={handleCreatePost}>
+        <form onSubmit={handleSubmit(handleCreatePost)}>
           <DialogHeader>
             <DialogTitle>Add Post</DialogTitle>
             <DialogDescription>Add a new post to the database</DialogDescription>
@@ -48,16 +58,18 @@ export function AddPostForm() {
           <FieldGroup>
             <Field>
               <Label htmlFor="title">Title</Label>
-              <Input id="title" name="title" required />
+              <Input {...register("title")} id="title" name="title" required />
             </Field>
+            {errors.title && <p className="text-red-500">{errors.title.message}</p>}
             <Field>
               <Label htmlFor="body">Body</Label>
-              <Input id="body" name="body" required />
+              <Input {...register("body")} id="body" name="body" required />
             </Field>
+            {errors.body && <p className="text-red-500">{errors.body.message}</p>}
           </FieldGroup>
           <DialogFooter>
             <DialogClose render={<Button variant="outline" type="button">Cancel</Button>} />
-            <Button type="submit" variant="primary">Add Post</Button>
+            <Button type="submit" variant="default">Add Post</Button>
           </DialogFooter>
         </form>
       </DialogContent>

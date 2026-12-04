@@ -6,10 +6,12 @@ import Link from "next/link";
 import { MobileMenu } from "./mobile-menu";
 import { useTablet } from "@/hooks/use-tablet";
 import { TabletMenu } from "./tablet-menu";
+import { signOut, useSession } from "next-auth/react";
 
 export default function Header() {
     const isMobile = useMobile();
     const isTablet = useTablet();
+    const { data: session, status } = useSession();
 
     if (isMobile) {
         return (
@@ -38,12 +40,20 @@ export default function Header() {
                 <li><Link href="/about" className="font-playfair text-sm text-white">About</Link></li>
                 <li><Link href="/contact" className="font-playfair text-sm text-white">Contact</Link></li>
                 <li><Link href="/users" className="font-playfair text-sm text-white">Our Team</Link></li>
+                <li><Link href="/profile" className="font-playfair text-sm text-white">Profile</Link></li>
             </ul>
-            <Link href="/auth/signin">
-                <Button variant="outline">
-                    Sign In
-                </Button>
-            </Link>
+            {status === "authenticated" ? (
+                <div className="flex items-center gap-3">
+                    <span className="font-playfair text-sm text-white">{session.user?.name}</span>
+                    <Button variant="outline" onClick={() => signOut({ callbackUrl: "/" })}>
+                        Выйти
+                    </Button>
+                </div>
+            ) : (
+                <Link href="/login">
+                    <Button variant="outline">Войти</Button>
+                </Link>
+            )}
         </div>
     );
 }

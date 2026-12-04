@@ -24,13 +24,6 @@ export async function PATCH(request: Request, { params }: RouteContext) {
     const { name, base_price, description, subcategory, in_stock, image_url } =
       await request.json();
 
-    if (!name || base_price === undefined || base_price === null) {
-      return NextResponse.json(
-        { error: "Name and base_price are required" },
-        { status: 400 }
-      );
-    }
-
     const existing = await prisma.coffee.findUnique({
       where: { id },
     });
@@ -39,11 +32,28 @@ export async function PATCH(request: Request, { params }: RouteContext) {
       return NextResponse.json({ error: "Coffee not found" }, { status: 404 });
     }
 
+    const price =
+      base_price === undefined || base_price === null || base_price === ""
+        ? null
+        : Number(base_price);
+
+    if (
+      typeof name !== "string" ||
+      !name.trim() ||
+      price === null ||
+      !Number.isFinite(price)
+    ) {
+      return NextResponse.json(
+        { error: "Name and base_price are required" },
+        { status: 400 }
+      );
+    }
+
     const updatedCoffee = await prisma.coffee.update({
       where: { id },
       data: {
-        name,
-        base_price: Number(base_price),
+        name: name.trim(),
+        base_price: price,
         description: description ?? existing.description,
         subcategory: subcategory ?? existing.subcategory,
         in_stock: in_stock ?? existing.in_stock,

@@ -29,3 +29,14 @@ model posts {
   title     String
   updatedAt DateTime @db.Date
 }
+
+model GithubUser {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  githubId  String   @unique
+  login     String   @unique
+  avatarUrl String
+  htmlUrl   String
+  type      String
+  createdAt DateTime @db.Date
+  updatedAt DateTime @db.Date
+}

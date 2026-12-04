@@ -1,20 +1,25 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { getToken } from "next-auth/jwt";
 
-export function proxy(request: NextRequest) {
-  const isAuth = true;
-  const { pathname } = request.nextUrl;
+export async function proxy(request: NextRequest) {
+  const token = await getToken({
+    req: request,
+    secret: process.env.NEXTAUTH_SECRET,
+  });
 
-  if (pathname.startsWith("/admin") && !isAuth) {
-    return NextResponse.redirect(new URL("/auth/signin", request.url));
-  }
-
-  if (pathname.startsWith("/auth/signin") && isAuth) {
-    return NextResponse.redirect(new URL("/admin", request.url));
+  if (!token) {
+    const url = new URL("/login", request.url);
+    url.searchParams.set(
+      "callbackUrl",
+      request.nextUrl.pathname + request.nextUrl.search,
+    );
+    return NextResponse.redirect(url);
   }
 
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/admin", "/admin/:path*", "/auth/signin"],
+  matcher: ["/profile/:path*", "/admin/:path*"],
 };

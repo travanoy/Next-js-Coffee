@@ -4,14 +4,6 @@ import postsApi from "../services/posts.services";
 import PostCard from "./post-card";
 import { AddPostForm } from "./add-post-form";
 
-export interface Post {
-  id: number;
-  title: string;
-  body: string;
-  createdAt: Date;
-  updatedAt: Date;
-}
-
 export default async function PostsSection() {
   const posts = await postsApi.getAllPosts();
 

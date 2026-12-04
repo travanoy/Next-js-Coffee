@@ -13,4 +13,4 @@ export type Coffee = {
 export type CreateCoffeeDto = Pick<Coffee, "name" | "base_price"> &
   Partial<Pick<Coffee, "description" | "subcategory" | "in_stock" | "image_url">>;
 
-export type UpdateCoffeeDto = Partial<CreateCoffeeDto>;
+export type UpdateCoffeeDto = CreateCoffeeDto;
